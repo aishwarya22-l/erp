@@ -1,0 +1,126 @@
+/* BACKGROUND */
+.auth-container {
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #f5f5ff, #e8e8ff);
+  animation: fadeBg 1s ease-in-out;
+}
+
+/* FADE BACKGROUND */
+@keyframes fadeBg {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* MAIN BOX */
+.auth-box {
+  display: flex;
+  width: 750px;
+  height: 420px;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+  transform: scale(0.95);
+  animation: popIn 0.6s ease forwards;
+}
+
+/* POP ANIMATION */
+@keyframes popIn {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* LEFT PANEL */
+.left-panel {
+  width: 40%;
+  background: linear-gradient(135deg, #7b2cbf, #9d4edd);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  transition: all 0.4s ease;
+}
+
+/* RIGHT PANEL */
+.right-panel {
+  width: 60%;
+  background: white;
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  transition: all 0.4s ease;
+}
+
+/* INPUTS */
+input {
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid #ddd;
+  margin-bottom: 10px;
+  transition: 0.3s ease;
+}
+
+/* INPUT FOCUS EFFECT */
+input:focus {
+  outline: none;
+  border-color: #7b2cbf;
+  box-shadow: 0 0 8px rgba(123, 44, 191, 0.3);
+  transform: scale(1.02);
+}
+
+/* BUTTONS */
+button {
+  transition: all 0.3s ease;
+}
+
+/* BUTTON HOVER */
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+}
+
+/* LEFT PANEL BUTTON */
+.left-panel button {
+  border: 1px solid white;
+  color: white;
+  background: transparent;
+  padding: 10px 20px;
+  border-radius: 10px;
+  transition: 0.3s ease;
+}
+
+.left-panel button:hover {
+  background: white;
+  color: #7b2cbf;
+  transform: scale(1.05);
+}
+
+/* RIGHT TITLE ANIMATION */
+.right-panel h3 {
+  animation: slideDown 0.6s ease;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
