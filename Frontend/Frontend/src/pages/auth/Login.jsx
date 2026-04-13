@@ -7,16 +7,19 @@ export default function Auth() {
   const navigate = useNavigate(); // ✅ added
 
   // ✅ added function (no changes to your UI)
-  const handleSubmit = (e) => {
-    e.preventDefault();
+const handleSubmit = (e) => {
+  e.preventDefault();
 
-    if (!isRegister) {
-      navigate("/admin"); // go to admin on login
-    } else {
-      alert("Registered successfully");
-      setIsRegister(false);
-    }
-  };
+  if (!isRegister) {
+    // simulate login success
+    localStorage.setItem("token", "demo-token");
+
+    navigate("/admin");
+  } else {
+    alert("Registered successfully");
+    setIsRegister(false);
+  }
+};
 
   return (
     <div className="auth-container">
