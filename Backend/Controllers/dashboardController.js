@@ -8,6 +8,13 @@ export const getDashboardSummary = async (req, res) => {
     const [[revenueResult]] = await db.query(
       "SELECT IFNULL(SUM(amount), 0) AS totalRevenue FROM finance WHERE type = 'income'"
     );
+    const [[expenseResult]] = await db.query(
+      "SELECT IFNULL(SUM(amount), 0) AS totalExpense FROM finance WHERE type = 'expense'"
+    );
+    const [[stockResult]] = await db.query("SELECT IFNULL(SUM(quantity), 0) AS totalStock FROM inventory");
+    const [[profitResult]] = await db.query(
+      "SELECT IFNULL(SUM(CASE WHEN type = 'income' THEN amount WHEN type = 'expense' THEN -amount ELSE 0 END), 0) AS profit FROM finance"
+    );
     const [revenueRows] = await db.query(
       "SELECT type, IFNULL(SUM(amount), 0) AS amount FROM finance GROUP BY type"
     );
@@ -34,6 +41,9 @@ export const getDashboardSummary = async (req, res) => {
       totalOrders: orderCount.totalOrders,
       totalTasks: taskCount.totalTasks,
       totalRevenue: Number(revenueResult.totalRevenue),
+      totalExpense: Number(expenseResult.totalExpense),
+      totalStock: Number(stockResult.totalStock),
+      profit: Number(profitResult.profit),
       revenueChart,
       taskChart,
     });
