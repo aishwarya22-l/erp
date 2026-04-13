@@ -1,87 +1,130 @@
+import mysql from "mysql2/promise";
 import db from "./Config/db.js";
 
-export const initDatabase = () => {
-  db.query("CREATE DATABASE IF NOT EXISTS erp_system", (err) => {
-    if (err) throw err;
-    console.log("Database created");
+const {
+  DB_HOST = "localhost",
+  DB_USER = "root",
+  DB_PASSWORD = "",
+  DB_NAME = "erp_system",
+} = process.env;
 
-    db.changeUser({ database: "erp_system" }, (err) => {
-      if (err) throw err;
-
-      // USERS
-      db.query(`
-        CREATE TABLE IF NOT EXISTS users (
-          id INT AUTO_INCREMENT PRIMARY KEY,
-          name VARCHAR(100),
-          email VARCHAR(100) UNIQUE,
-          password VARCHAR(255),
-          role ENUM('admin','employee') DEFAULT 'employee'
-        )
-      `);
-
-      // FINANCE
-      db.query(`
-        CREATE TABLE IF NOT EXISTS finance (
-          id INT AUTO_INCREMENT PRIMARY KEY,
-          type VARCHAR(50),
-          amount DECIMAL(10,2),
-          description TEXT,
-          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        )
-      `);
-
-      // INVENTORY
-      db.query(`
-        CREATE TABLE IF NOT EXISTS inventory (
-          id INT AUTO_INCREMENT PRIMARY KEY,
-          product_name VARCHAR(100),
-          quantity INT,
-          price DECIMAL(10,2)
-        )
-      `);
-
-      // HR
-      db.query(`
-        CREATE TABLE IF NOT EXISTS employees (
-          id INT AUTO_INCREMENT PRIMARY KEY,
-          name VARCHAR(100),
-          position VARCHAR(100),
-          salary DECIMAL(10,2)
-        )
-      `);
-
-      // CRM
-      db.query(`
-        CREATE TABLE IF NOT EXISTS customers (
-          id INT AUTO_INCREMENT PRIMARY KEY,
-          name VARCHAR(100),
-          email VARCHAR(100),
-          phone VARCHAR(20)
-        )
-      `);
-
-      // PROJECTS
-      db.query(`
-        CREATE TABLE IF NOT EXISTS projects (
-          id INT AUTO_INCREMENT PRIMARY KEY,
-          name VARCHAR(100),
-          status VARCHAR(50),
-          budget DECIMAL(10,2)
-        )
-      `);
-
-      // MANUFACTURING
-      db.query(`
-        CREATE TABLE IF NOT EXISTS production (
-          id INT AUTO_INCREMENT PRIMARY KEY,
-          product_name VARCHAR(100),
-          raw_material TEXT,
-          status VARCHAR(50)
-        )
-      `);
-
-      console.log("All tables created");
+export const initDatabase = async () => {
+  try {
+    const connection = await mysql.createConnection({
+      host: DB_HOST,
+      user: DB_USER,
+      password: DB_PASSWORD,
     });
-  });
+
+    await connection.query(`CREATE DATABASE IF NOT EXISTS \`${DB_NAME}\``);
+    await connection.query(`USE \`${DB_NAME}\``);
+    await connection.end();
+
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS users (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        name VARCHAR(100) NOT NULL,
+        email VARCHAR(100) NOT NULL UNIQUE,
+        password VARCHAR(255) NOT NULL,
+        role ENUM('admin','employee') NOT NULL DEFAULT 'employee',
+        last_login TIMESTAMP NULL,
+        last_logout TIMESTAMP NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      ) ENGINE=InnoDB;
+    `);
+
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS employees (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        user_id INT NULL UNIQUE,
+        name VARCHAR(100) NOT NULL,
+        email VARCHAR(100) NOT NULL UNIQUE,
+        department VARCHAR(100) NOT NULL,
+        salary DECIMAL(10,2) NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        CONSTRAINT fk_employees_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL ON UPDATE CASCADE
+      ) ENGINE=InnoDB;
+    `);
+
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS vendors (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        name VARCHAR(150) NOT NULL,
+        contact VARCHAR(150) NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      ) ENGINE=InnoDB;
+    `);
+
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS inventory (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        vendor_id INT NULL,
+        product_name VARCHAR(150) NOT NULL,
+        quantity INT NOT NULL DEFAULT 0,
+        price DECIMAL(10,2) NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        CONSTRAINT fk_inventory_vendor FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE SET NULL ON UPDATE CASCADE
+      ) ENGINE=InnoDB;
+    `);
+
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS orders (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        vendor_id INT NULL,
+        customer_name VARCHAR(150) NOT NULL,
+        customer_email VARCHAR(150) NOT NULL,
+        status ENUM('pending','approved','completed','cancelled') NOT NULL DEFAULT 'pending',
+        total_amount DECIMAL(10,2) NOT NULL DEFAULT 0,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        CONSTRAINT fk_orders_vendor FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE SET NULL ON UPDATE CASCADE
+      ) ENGINE=InnoDB;
+    `);
+
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS order_items (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        order_id INT NOT NULL,
+        inventory_id INT NOT NULL,
+        quantity INT NOT NULL,
+        unit_price DECIMAL(10,2) NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        CONSTRAINT fk_order_items_order FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE ON UPDATE CASCADE,
+        CONSTRAINT fk_order_items_inventory FOREIGN KEY (inventory_id) REFERENCES inventory(id) ON DELETE RESTRICT ON UPDATE CASCADE
+      ) ENGINE=InnoDB;
+    `);
+
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS finance (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        type ENUM('income','expense') NOT NULL,
+        amount DECIMAL(12,2) NOT NULL,
+        description TEXT,
+        order_id INT NULL,
+        vendor_id INT NULL,
+        employee_id INT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        CONSTRAINT fk_finance_order FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE SET NULL ON UPDATE CASCADE,
+        CONSTRAINT fk_finance_vendor FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE SET NULL ON UPDATE CASCADE,
+        CONSTRAINT fk_finance_employee FOREIGN KEY (employee_id) REFERENCES employees(id) ON DELETE SET NULL ON UPDATE CASCADE
+      ) ENGINE=InnoDB;
+    `);
+
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS tasks (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        title VARCHAR(150) NOT NULL,
+        assigned_to INT NULL,
+        status ENUM('pending','in-progress','completed') NOT NULL DEFAULT 'pending',
+        description TEXT,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        CONSTRAINT fk_tasks_user FOREIGN KEY (assigned_to) REFERENCES users(id) ON DELETE SET NULL ON UPDATE CASCADE
+      ) ENGINE=InnoDB;
+    `);
+
+    console.log("Database and tables are ready");
+  } catch (error) {
+    console.error("Database initialization failed:", error);
+    process.exit(1);
+  }
 };
 

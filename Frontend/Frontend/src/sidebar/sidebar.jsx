@@ -1,19 +1,45 @@
-import { Link } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 import "./sidebar.css";
 
 function Sidebar() {
-  return (
-    <div className="sidebar">
-      <h2>ERP System</h2>
+  const role = localStorage.getItem("role"); // get role
 
-      <nav>
-        <Link to="/dashboard">Dashboard</Link>
-        <Link to="/finance">Finance</Link>
-        <Link to="/hr">HR</Link>
-        <Link to="/crm">CRM</Link>
-        <Link to="/inventory">Inventory</Link>
+  return (
+    <aside className="sidebar">
+      <div className="sidebar-brand">ERP System</div>
+
+      <nav className="sidebar-nav">
+
+        {/* COMMON */}
+        <NavLink to="/dashboard">Dashboard</NavLink>
+
+        {/* ADMIN ONLY */}
+        {role === "admin" && (
+          <>
+            <NavLink to="/employees">Employees</NavLink>
+            <NavLink to="/finance">Finance</NavLink>
+            <NavLink to="/procurement">Procurement</NavLink>
+            <NavLink to="/inventory">Inventory</NavLink>
+            <NavLink to="/tasks">Tasks</NavLink>
+          </>
+        )}
+
+        {/* HR ONLY */}
+        {role === "hr" && (
+          <>
+            <NavLink to="/employees">Employees</NavLink>
+          </>
+        )}
+
+        {/* FINANCE ONLY */}
+        {role === "finance" && (
+          <>
+            <NavLink to="/finance">Finance</NavLink>
+          </>
+        )}
+
       </nav>
-    </div>
+    </aside>
   );
 }
 
