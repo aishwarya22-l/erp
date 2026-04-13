@@ -1,19 +1,19 @@
-import { Link } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 import "./sidebar.css";
 
 function Sidebar() {
   return (
-    <div className="sidebar">
-      <h2>ERP System</h2>
-
-      <nav>
-        <Link to="/dashboard">Dashboard</Link>
-        <Link to="/finance">Finance</Link>
-        <Link to="/hr">HR</Link>
-        <Link to="/crm">CRM</Link>
-        <Link to="/inventory">Inventory</Link>
+    <aside className="erp-sidebar">
+      <div className="sidebar-brand">ERP System</div>
+      <nav className="sidebar-nav">
+        <NavLink to="/admin" className={({ isActive }) => (isActive ? "active" : "")}>Dashboard</NavLink>
+        <NavLink to="/admin" className={({ isActive }) => (isActive ? "active" : "")}>Employees</NavLink>
+        <NavLink to="/admin" className={({ isActive }) => (isActive ? "active" : "")}>Finance</NavLink>
+        <NavLink to="/admin" className={({ isActive }) => (isActive ? "active" : "")}>Procurement</NavLink>
+        <NavLink to="/admin" className={({ isActive }) => (isActive ? "active" : "")}>Inventory</NavLink>
+        <NavLink to="/admin" className={({ isActive }) => (isActive ? "active" : "")}>Tasks</NavLink>
       </nav>
-    </div>
+    </aside>
   );
 }
 

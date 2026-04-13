@@ -1,38 +1,71 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext.jsx";
+import "../../styles/auth.css";
 
 function Register() {
   const navigate = useNavigate();
-
+  const { register, loading } = useAuth();
   const [form, setForm] = useState({
     name: "",
     email: "",
-    password: ""
+    password: "",
+    role: "employee",
   });
+  const [serverError, setServerError] = useState("");
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-const handleRegister = async (e) => {
-  e.preventDefault();
-
-  const data = await registerUser(form);
-
-  alert(data);
-  setIsLogin(true);
-};
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setServerError("");
+    try {
+      await register(form);
+      navigate("/");
+    } catch (err) {
+      setServerError(err.message || "Registration failed");
+    }
+  };
 
   return (
-    <div>
-      <h2>Register</h2>
+    <div className="auth-page">
+      <form className="auth-card" onSubmit={handleSubmit}>
+        <h2>Create your account</h2>
 
-      <form onSubmit={handleSubmit}>
-        <input name="name" placeholder="Name" onChange={handleChange} required />
-        <input name="email" placeholder="Email" onChange={handleChange} required />
-        <input name="password" placeholder="Password" type="password" onChange={handleChange} required />
+        {serverError && <div className="auth-error">{serverError}</div>}
 
-        <button type="submit">Register</button>
+        <label>
+          Name
+          <input name="name" value={form.name} onChange={handleChange} required />
+        </label>
+
+        <label>
+          Email
+          <input name="email" type="email" value={form.email} onChange={handleChange} required />
+        </label>
+
+        <label>
+          Password
+          <input name="password" type="password" value={form.password} onChange={handleChange} required />
+        </label>
+
+        <label>
+          Role
+          <select name="role" value={form.role} onChange={handleChange}>
+            <option value="employee">Employee</option>
+            <option value="admin">Admin</option>
+          </select>
+        </label>
+
+        <button type="submit" disabled={loading}>
+          {loading ? "Creating account..." : "Register"}
+        </button>
+
+        <p>
+          Already have an account? <Link to="/">Login</Link>
+        </p>
       </form>
     </div>
   );
