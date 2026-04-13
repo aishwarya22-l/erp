@@ -9,6 +9,8 @@ import orderRouter from "./routes/orders.js";
 import inventoryRouter from "./routes/inventory.js";
 import taskRouter from "./routes/tasks.js";
 import dashboardRouter from "./routes/dashboard.js";
+import departmentRouter from "./routes/departments.js";
+import roleRouter from "./routes/roles.js";
 
 const app = express();
 
@@ -27,6 +29,8 @@ app.use("/api/orders", orderRouter);
 app.use("/api/inventory", inventoryRouter);
 app.use("/api/tasks", taskRouter);
 app.use("/api/dashboard", dashboardRouter);
+app.use("/api/departments", departmentRouter);
+app.use("/api/roles", roleRouter);
 
 const PORT = process.env.PORT || 5000;
 

@@ -2,7 +2,12 @@ import db from "../Config/db.js";
 
 export const getInventory = async (req, res) => {
   try {
-    const [rows] = await db.query("SELECT * FROM inventory ORDER BY created_at DESC");
+    const [rows] = await db.query(
+      `SELECT i.*, v.name AS vendor_name
+       FROM inventory i
+       LEFT JOIN vendors v ON i.vendor_id = v.id
+       ORDER BY i.created_at DESC`
+    );
     res.json(rows);
   } catch (error) {
     console.error("Get inventory error", error);

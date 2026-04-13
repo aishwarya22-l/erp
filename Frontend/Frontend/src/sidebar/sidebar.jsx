@@ -10,33 +10,17 @@ function Sidebar() {
 
       <nav className="sidebar-nav">
 
-        {/* COMMON */}
         <NavLink to="/dashboard">Dashboard</NavLink>
 
-        {/* ADMIN ONLY */}
-        {role === "admin" && (
-          <>
-            <NavLink to="/employees">Employees</NavLink>
-            <NavLink to="/finance">Finance</NavLink>
-            <NavLink to="/procurement">Procurement</NavLink>
-            <NavLink to="/inventory">Inventory</NavLink>
-            <NavLink to="/tasks">Tasks</NavLink>
-          </>
-        )}
-
-        {/* HR ONLY */}
-        {role === "hr" && (
-          <>
-            <NavLink to="/employees">Employees</NavLink>
-          </>
-        )}
-
-        {/* FINANCE ONLY */}
-        {role === "finance" && (
-          <>
-            <NavLink to="/finance">Finance</NavLink>
-          </>
-        )}
+        {(role === "admin" || role === "hr") && <NavLink to="/employees">Employees</NavLink>}
+        {role === "admin" && <NavLink to="/departments">Departments</NavLink>}
+        {role === "admin" && <NavLink to="/roles">Roles</NavLink>}
+        {(role === "admin" || role === "finance") && <NavLink to="/finance">Finance</NavLink>}
+        {(role === "admin" || role === "procurement") && <NavLink to="/inventory">Inventory</NavLink>}
+        {(role === "admin" || role === "procurement") && <NavLink to="/vendors">Vendors</NavLink>}
+        {(role === "admin" || role === "procurement") && <NavLink to="/procurement">Procurement</NavLink>}
+        {(role === "admin" || role === "hr") && <NavLink to="/tasks">Tasks</NavLink>}
+        <NavLink to="/logout">Logout</NavLink>
 
       </nav>
     </aside>

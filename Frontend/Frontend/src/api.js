@@ -1,21 +1,187 @@
-const BASE_URL = "http://localhost:5000/api/auth";
+const BASE_URL = "http://localhost:5000/api";
+
+const authHeaders = () => {
+  const token = localStorage.getItem("erp_token");
+  return token ? { Authorization: `Bearer ${token}` } : {};
+};
+
+const parseResponse = async (response) => {
+  const text = await response.text();
+  const data = text ? JSON.parse(text) : null;
+  if (!response.ok) {
+    throw new Error(data?.error || data?.message || "Request failed");
+  }
+  return data;
+};
 
 export const loginUser = async (form) => {
-  const res = await fetch(`${BASE_URL}/login`, {
+  const res = await fetch(`${BASE_URL}/auth/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(form),
   });
 
-  return res.json();
+  return parseResponse(res);
 };
 
 export const registerUser = async (form) => {
-  const res = await fetch(`${BASE_URL}/register`, {
+  const res = await fetch(`${BASE_URL}/auth/register`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(form),
   });
 
-  return res.text();
+  return parseResponse(res);
+};
+
+export const logoutUser = async () => {
+  const res = await fetch(`${BASE_URL}/auth/logout`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+  });
+  return parseResponse(res);
+};
+
+export const fetchDashboardSummary = async () => {
+  const res = await fetch(`${BASE_URL}/dashboard/summary`, {
+    method: "GET",
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+  });
+  return parseResponse(res);
+};
+
+export const fetchEmployees = async () => {
+  const res = await fetch(`${BASE_URL}/employees`, {
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+  });
+  return parseResponse(res);
+};
+
+export const createEmployee = async (data) => {
+  const res = await fetch(`${BASE_URL}/employees`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+    body: JSON.stringify(data),
+  });
+  return parseResponse(res);
+};
+
+export const deleteEmployee = async (id) => {
+  const res = await fetch(`${BASE_URL}/employees/${id}`, {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+  });
+  return parseResponse(res);
+};
+
+export const fetchVendors = async () => {
+  const res = await fetch(`${BASE_URL}/vendors`, {
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+  });
+  return parseResponse(res);
+};
+
+export const createVendor = async (data) => {
+  const res = await fetch(`${BASE_URL}/vendors`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+    body: JSON.stringify(data),
+  });
+  return parseResponse(res);
+};
+
+export const fetchInventory = async () => {
+  const res = await fetch(`${BASE_URL}/inventory`, {
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+  });
+  return parseResponse(res);
+};
+
+export const createInventoryItem = async (data) => {
+  const res = await fetch(`${BASE_URL}/inventory`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+    body: JSON.stringify(data),
+  });
+  return parseResponse(res);
+};
+
+export const fetchDepartments = async () => {
+  const res = await fetch(`${BASE_URL}/departments`, {
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+  });
+  return parseResponse(res);
+};
+
+export const createDepartment = async (data) => {
+  const res = await fetch(`${BASE_URL}/departments`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+    body: JSON.stringify(data),
+  });
+  return parseResponse(res);
+};
+
+export const fetchRoles = async () => {
+  const res = await fetch(`${BASE_URL}/roles`, {
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+  });
+  return parseResponse(res);
+};
+
+export const createRole = async (data) => {
+  const res = await fetch(`${BASE_URL}/roles`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+    body: JSON.stringify(data),
+  });
+  return parseResponse(res);
+};
+
+export const fetchOrders = async () => {
+  const res = await fetch(`${BASE_URL}/orders`, {
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+  });
+  return parseResponse(res);
+};
+
+export const createOrder = async (data) => {
+  const res = await fetch(`${BASE_URL}/orders`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+    body: JSON.stringify(data),
+  });
+  return parseResponse(res);
+};
+
+export const fetchTasks = async () => {
+  const res = await fetch(`${BASE_URL}/tasks`, {
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+  });
+  return parseResponse(res);
+};
+
+export const createTask = async (data) => {
+  const res = await fetch(`${BASE_URL}/tasks`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+    body: JSON.stringify(data),
+  });
+  return parseResponse(res);
+};
+
+export const fetchFinance = async () => {
+  const res = await fetch(`${BASE_URL}/finance`, {
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+  });
+  return parseResponse(res);
+};
+
+export const createFinanceRecord = async (data) => {
+  const res = await fetch(`${BASE_URL}/finance`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+    body: JSON.stringify(data),
+  });
+  return parseResponse(res);
 };
