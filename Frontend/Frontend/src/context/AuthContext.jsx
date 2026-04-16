@@ -2,20 +2,16 @@ import { createContext, useContext, useState } from "react";
 import {
   loginUser as loginApi,
   registerUser as registerApi,
-  logoutUser as logoutApi,
 } from "../api.js";
 
 const AuthContext = createContext(null);
 
-export const AuthProvider = ({ children }) => {
+export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
-    const token = localStorage.getItem("erp_token");
-    const profile = localStorage.getItem("erp_user");
-    if (token && profile) {
-      return { token, ...JSON.parse(profile) };
-    }
-    return null;
+    const stored = localStorage.getItem("user");
+    return stored ? JSON.parse(stored) : null;
   });
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -24,9 +20,10 @@ export const AuthProvider = ({ children }) => {
     setError(null);
     try {
       const data = await loginApi(form);
-      localStorage.setItem("erp_token", data.token);
-      localStorage.setItem("erp_user", JSON.stringify(data.user));
-      setUser({ token: data.token, ...data.user });
+
+      localStorage.setItem("user", JSON.stringify(data.user));
+      setUser(data.user);
+
       return data;
     } catch (err) {
       setError(err.message || "Login failed");
@@ -49,19 +46,9 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const logout = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      await logoutApi();
-    } catch (err) {
-      console.warn("Logout failed", err);
-    } finally {
-      localStorage.removeItem("erp_token");
-      localStorage.removeItem("erp_user");
-      setUser(null);
-      setLoading(false);
-    }
+  const logout = () => {
+    localStorage.removeItem("user");
+    setUser(null);
   };
 
   return (
@@ -69,6 +56,7 @@ export const AuthProvider = ({ children }) => {
       {children}
     </AuthContext.Provider>
   );
-};
+}
 
+// ✅ stable export
 export const useAuth = () => useContext(AuthContext);

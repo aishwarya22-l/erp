@@ -14,6 +14,7 @@ router.use(authMiddleware);
 
 router.get("/", getRoles);
 router.get("/:id", getRole);
+
 router.post("/", roleMiddleware("admin"), createRole);
 router.put("/:id", roleMiddleware("admin"), updateRole);
 router.delete("/:id", roleMiddleware("admin"), deleteRole);

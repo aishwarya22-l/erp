@@ -12,6 +12,8 @@ import Tasks from "./pages/Tasks.jsx";
 import Vendors from "./pages/Vendors.jsx";
 import Departments from "./pages/Departments.jsx";
 import Roles from "./pages/Roles.jsx";
+import CRM from "./pages/CRM.jsx";
+import AdminDashboard from "./pages/admin/Admin.jsx";
 
 function App() {
   return (
@@ -23,11 +25,13 @@ function App() {
           <Route path="/logout" element={<Logout />} />
 
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/admin" element={<AdminDashboard />} />
           <Route path="/employees" element={<Employees />} />
+          <Route path="/finance" element={<Finance />} />
+          <Route path="/crm" element={<CRM />} />
+          <Route path="/inventory" element={<Inventory />} />
           <Route path="/departments" element={<Departments />} />
           <Route path="/roles" element={<Roles />} />
-          <Route path="/finance" element={<Finance />} />
-          <Route path="/inventory" element={<Inventory />} />
           <Route path="/vendors" element={<Vendors />} />
           <Route path="/procurement" element={<Procurement />} />
           <Route path="/tasks" element={<Tasks />} />

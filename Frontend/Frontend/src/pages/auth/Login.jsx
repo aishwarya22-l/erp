@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom"; // ✅ added
 import "../../styles/auth.css";
-
+import { useAuth } from "../../context/AuthContext.jsx";
 export default function Auth() {
   const [isRegister, setIsRegister] = useState(false);
   const navigate = useNavigate(); // ✅ added
+
 
   // ✅ added function (no changes to your UI)
 const handleSubmit = (e) => {
@@ -12,7 +13,7 @@ const handleSubmit = (e) => {
 
   if (!isRegister) {
     // simulate login success
-    localStorage.setItem("token", "demo-token");
+  
 
     navigate("/admin");
   } else {
@@ -58,12 +59,12 @@ const handleSubmit = (e) => {
 
             <label>
               Email
-              <input type="email" placeholder="Enter email" required />
+              <input type="email" name="email" placeholder="Enter email" required />
             </label>
 
             <label>
               Password
-              <input type="password" placeholder="Enter password" required />
+             <input type="password" name="password" placeholder="Enter password" required />
             </label>
 
             <button type="submit" className="primary-button">

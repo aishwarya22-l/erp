@@ -1,25 +1,28 @@
-import jwt from "jsonwebtoken";
-
-const JWT_SECRET = process.env.JWT_SECRET || "supersecretkey";
-
 export const authMiddleware = (req, res, next) => {
-  const authHeader = req.headers.authorization;
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    return res.status(401).json({ error: "Authorization token missing" });
+  const userId = req.headers["x-user-id"];
+  const role = req.headers["x-user-role"];
+  const name = req.headers["x-user-name"];
+  const email = req.headers["x-user-email"];
+
+  // ✅ If headers exist → use them
+  if (userId && role) {
+    req.user = {
+      id: Number(userId),
+      role: role.toLowerCase(),
+      name: name || "Guest",
+      email: email || "",
+    };
+  } else {
+    // ⚠️ fallback (for testing / development)
+    console.log("⚠️ No headers → using default user");
+
+    req.user = {
+      id: 1,
+      role: "admin", // change to test different roles
+      name: "Test User",
+      email: "test@test.com",
+    };
   }
 
-  const token = authHeader.split(" ")[1];
-  try {
-    const decoded = jwt.verify(token, JWT_SECRET);
-    req.user = {
-      id: decoded.id,
-      role: decoded.role,
-      name: decoded.name,
-      email: decoded.email,
-    };
-    next();
-  } catch (error) {
-    console.error("Auth middleware error", error);
-    res.status(401).json({ error: "Invalid or expired token" });
-  }
+  next();
 };
